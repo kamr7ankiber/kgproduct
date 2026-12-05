@@ -4,6 +4,7 @@ import os
 import sqlite3
 from datetime import time
 from zoneinfo import ZoneInfo
+from urllib.parse import quote_plus
 
 import requests
 from telegram import Update
@@ -129,7 +130,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         "/start — botu aktivləşdir və hesabat siyahısına qoşul\n"
         "/status — botun işləkliyini yoxla\n"
         "/balance — EveryInfra balansını yoxla (pulsuz)\n"
-        "/scan — Taobao-da üç açar sözlə məhsul axtar"
+        "/search [məhsul] — AliExpress-də pulsuz axtarış linki al\\n"
+        "/scan — ödənişli Taobao axtarışı (hazırda bağlıdır)"
     )
 
 
@@ -177,6 +179,19 @@ async def scan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
 
+async def search_links(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    keyword = " ".join(context.args).strip() or "car accessories"
+    slug = quote_plus(keyword, safe="").replace("+", "-")
+    url = f"https://www.aliexpress.com/w/wholesale-{slug}.html"
+    await update.message.reply_text(
+        f"🔎 AliExpress axtarışı: {keyword}\\n\\n"
+        "Axtarışı açmaq üçün linkə daxil ol:\\n"
+        f"{url}\\n\\n"
+        "Bu üsul pulsuzdur və sayta avtomatik sorğu göndərmir. "
+        "Maraqlı məhsulun linkini buraya göndər; qiymət, reytinq və satış məlumatlarını birlikdə qiymətləndirək."
+    )
+
+
 async def daily_job(context: ContextTypes.DEFAULT_TYPE) -> None:
     # Daily product searches are intentionally not enabled until the user confirms recurring API spend.
     message = (
@@ -200,6 +215,7 @@ def main() -> None:
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("balance", balance))
     app.add_handler(CommandHandler("scan", scan))
+    app.add_handler(CommandHandler("search", search_links))
     app.job_queue.run_daily(daily_job, time=time(hour=9, minute=0, tzinfo=TZ), name="daily-report")
     logger.info("KG PRODUCT HUNTER bot is starting")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
