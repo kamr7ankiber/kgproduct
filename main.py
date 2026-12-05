@@ -170,32 +170,11 @@ async def balance(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def scan(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not EVERYINFRA_API_KEY:
-        await update.message.reply_text("EVERYINFRA_API_KEY Railway Variables bölməsində tapılmadı.")
-        return
-
     await update.message.reply_text(
-        "Taobao axtarışı başlayır. Üç sorğu göndəriləcək; uğurlu hər sorğunun ödənişi hesab balansından çıxıla bilər."
+        "⏸️ Ödənişli Taobao API axtarışı müvəqqəti söndürülüb.\\n"
+        "EveryInfra balansı 0$ olduğu üçün heç bir ödənişli sorğu göndərilmir.\\n\\n"
+        "Pulsuz məhsul mənbəyini qoşduqdan sonra /scan yenidən aktiv ediləcək."
     )
-    report = ["KG PRODUCT HUNTER — Taobao nəticələri", ""]
-    total = 0
-    for heading, keyword in SEARCH_TERMS:
-        try:
-            data = await asyncio.to_thread(taobao_search, keyword)
-            products = data.get("results") or []
-            total += len(products)
-            report.extend(format_products(data, heading))
-            report.append("")
-        except Exception as exc:
-            logger.exception("Taobao search failed for %s", keyword)
-            report.append(f"⚠️ {heading}: axtarış alınmadı ({str(exc)[:250]})")
-            report.append("")
-
-    if total == 0:
-        report.append("Hələ məhsul nəticəsi alınmadı. API cavabını və balansı yoxlamaq lazımdır.")
-    message = "\n".join(report)
-    for start_at in range(0, len(message), 3800):
-        await update.message.reply_text(message[start_at:start_at + 3800])
 
 
 async def daily_job(context: ContextTypes.DEFAULT_TYPE) -> None:
