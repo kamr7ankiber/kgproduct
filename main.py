@@ -57,7 +57,7 @@ def taobao_search(keyword: str) -> dict:
         json={
             "platform": "taobao",
             "action": "search",
-            "params": {"keyword": keyword, "limit": 10},
+            "params": {"keyword": keyword},
         },
         timeout=60,
     )
